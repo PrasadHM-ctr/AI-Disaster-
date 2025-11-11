@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disaster Risk Assessment</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 1rem;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        .card {
+            background: white;
+            border-radius: 1.25rem;
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            width: 100%;
+            margin-bottom: 1rem;
+            cursor: pointer;
+        }
+        .btn-primary {
+            background-color: #4f46e5;
+            color: white;
+            border: none;
+        }
+        .btn-primary:hover {
+            background-color: #4338ca;
+        }
+        .btn-outline {
+            border: 1px solid #d1d5db;
+            color: #4b5563;
+            background: white;
+        }
+        .btn-outline:hover {
+            background-color: #f9fafb;
+        }
+        .icon {
+            margin-right: 0.5rem;
+        }
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 1.5rem 0;
+            color: #9ca3af;
+        }
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .divider-text {
+            padding: 0 1rem;
+        }
+        .hidden {
+            display: none;
+        }
+        #loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: #4f46e5;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .risk-high {
+            background-color: #fee2e2;
+            border-color: #fca5a5;
+        }
+        .risk-medium {
+            background-color: #fef3c7;
+            border-color: #fcd34d;
+        }
+        .risk-low {
+            background-color: #dcfce7;
+            border-color: #86efac;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div id="loading" class="hidden" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 255, 255, 0.9); display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 1000; padding: 20px; text-align: center;">
+        <div class="spinner" style="width: 50px; height: 50px; border: 5px solid #f3f3f3; border-top: 5px solid #3498db; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px;"></div>
+        <div id="debug-info" style="max-width: 80%; background: white; padding: 15px; border-radius: 5px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+            Loading...
+        </div>
+    </div>
+    <style>
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+
+    <!-- Error Container -->
+    <div id="error-container" class="fixed top-4 right-4 max-w-sm z-50"></div>
+
+    <div class="card">
+        <!-- Location Selection Page -->
+        <div id="location-page">
+            <div class="text-center mb-8">
+                <h1 class="text-2xl font-bold text-gray-900 mb-2">Disaster Risk Assessment</h1>
+                <p class="text-gray-600">Choose how you'd like to analyze your location</p>
+            </div>
+
+            <button id="gps-btn" class="btn btn-primary" onclick="detectGPS()">
+                <i class="fas fa-map-marker-alt icon"></i> Use My Current Location
+            </button>
+
+            <div class="divider">
+                <span class="divider-text">or</span>
+            </div>
+
+            <button id="ip-btn" class="btn btn-outline" onclick="detectIP()">
+                <i class="fas fa-globe icon"></i> Use My IP Location
+            </button>
+
+            <div class="divider">
+                <span class="divider-text">or</span>
+            </div>
+
+            <form id="search-location-form" class="space-y-4">
+                <div>
+                    <input type="text" 
+                           id="location-query" 
+                           placeholder="Enter city or address" 
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <button type="submit" class="btn btn-outline">
+                    <i class="fas fa-search icon"></i> Search Location
+                </button>
+            </form>
+        </div>
+
+        <!-- Results Page -->
+        <div id="results-page" class="hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-bold text-gray-900" id="location-title">Location</h2>
+                <button onclick="resetForm()" class="text-blue-600 hover:text-blue-800">
+                    <i class="fas fa-arrow-left"></i> Back
+                </button>
+            </div>
+            
+            <div id="analysis-results" class="space-y-6">
+                <!-- Results will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentLocation = null;
+        const API_BASE_URL = 'http://localhost:5000/api';
+
+        // DOM Elements
+        const loadingElement = document.getElementById('loading');
+        const locationPage = document.getElementById('location-page');
+        const resultsPage = document.getElementById('results-page');
+        const analysisResults = document.getElementById('analysis-results');
+        const locationTitle = document.getElementById('location-title');
+
+        // Toggle loading state
+        function setLoading(isLoading) {
+            try {
+                const loadingElement = document.getElementById('loading');
+                if (!loadingElement) {
+                    console.error('Loading element not found');
+                    return;
+                }
+                
+                if (isLoading) {
+                    loadingElement.classList.remove('hidden');
+                    loadingElement.style.display = 'flex'; // Ensure it's visible
+                } else {
+                    loadingElement.classList.add('hidden');
+                    loadingElement.style.display = 'none'; // Ensure it's hidden
+                }
+            } catch (error) {
+                console.error('Error in setLoading:', error);
+            }
+        }
+
+        // Show error message
+        function showError(message) {
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4';
+            errorDiv.role = 'alert';
+            errorDiv.innerHTML = `
+                <strong class="font-bold">Error: </strong>
+                <span class="block sm:inline">${message}</span>
+                <button type="button" class="absolute top-0 bottom-0 right-0 px-4 py-3" onclick="this.parentElement.remove()">
+                    <span class="sr-only">Close</span>
+                    <svg class="fill-current h-6 w-6 text-red-500" role="button" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                        <title>Close</title>
+                        <path d="M14.348 5.652a.5.5 0 010 .707L10.707 10l3.641 3.641a.5.5 0 11-.707.707L10 10.707l-3.641 3.641a.5.5 0 01-.707-.707L9.293 10 5.652 6.359a.5.5 0 01.707-.707L10 9.293l3.641-3.641a.5.5 0 01.707 0z" clip-rule="evenodd"/>
+                    </svg>
+                </button>
+            `;
+            
+            const container = document.getElementById('error-container');
+            container.appendChild(errorDiv);
+            
+            // Auto-remove after 10 seconds
+            setTimeout(() => {
+                if (errorDiv.parentNode) {
+                    errorDiv.remove();
+                }
+            }, 10000);
+        }
+
+        // Detect GPS location
+        async function detectGPS() {
+            const gpsButton = document.getElementById('gps-btn');
+            setLoading(true);
+            
+            try {
+                // Update button state
+                gpsButton.disabled = true;
+                gpsButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Detecting...';
+                
+                // Get current position
+                const position = await new Promise((resolve, reject) => {
+                    if (!navigator.geolocation) {
+                        reject(new Error('Geolocation is not supported by your browser.'));
+                        return;
+                    }
+
+                    const timeoutId = setTimeout(() => {
+                        reject(new Error('Location request timed out. Please try again.'));
+                    }, 10000);
+
+                    navigator.geolocation.getCurrentPosition(
+                        (pos) => {
+                            clearTimeout(timeoutId);
+                            resolve(pos);
+                        },
+                        (error) => {
+                            clearTimeout(timeoutId);
+                            let errorMessage = 'Could not get your location. ';
+                            switch(error.code) {
+                                case error.PERMISSION_DENIED:
+                                    errorMessage = 'Please enable location permissions in your browser settings.';
+                                    break;
+                                case error.POSITION_UNAVAILABLE:
+                                    errorMessage = 'Location information is unavailable.';
+                                    break;
+                                case error.TIMEOUT:
+                                    errorMessage = 'Location request timed out. Please try again.';
+                                    break;
+                                default:
+                                    errorMessage = 'An unknown error occurred.';
+                            }
+                            reject(new Error(errorMessage));
+                        },
+                        {
+                            enableHighAccuracy: true,
+                            timeout: 15000,
+                            maximumAge: 0
+                        }
+                    );
+                });
+
+                const { latitude, longitude } = position.coords;
+                await analyzeLocation(latitude, longitude, 'Your Current Location');
+                
+            } catch (error) {
+                console.error('GPS Error:', error);
+                showError(error.message);
+            } finally {
+                setLoading(false);
+                // Reset button state
+                gpsButton.disabled = false;
+                gpsButton.innerHTML = '<i class="fas fa-map-marker-alt icon"></i> Use My Current Location';
+            }
+        }
+
+        // Detect IP-based location
+        async function detectIP() {
+            const ipButton = document.getElementById('ip-btn');
+            setLoading(true);
+            
+            try {
+                ipButton.disabled = true;
+                ipButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Detecting...';
+                
+                const response = await fetch('https://ipapi.co/json/');
+                const data = await response.json();
+                
+                if (data.error) {
+                    throw new Error('Could not determine your location');
+                }
+                
+                const { latitude, longitude, city, region, country_name } = data;
+                await analyzeLocation(latitude, longitude, `${city}, ${region}, ${country_name}`);
+                
+            } catch (error) {
+                console.error('IP Location Error:', error);
+                showError('Could not determine your location. Please try another method.');
+            } finally {
+                setLoading(false);
+                const ipButton = document.getElementById('ip-btn');
+                ipButton.disabled = false;
+                ipButton.innerHTML = '<i class="fas fa-globe icon"></i> Use My IP Location';
+            }
+        }
+
+        // Analyze location
+        async function analyzeLocation(lat, lng, locationName) {
+            try {
+                setLoading(true);
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        lat: lat,
+                        lon: lng
+                    })
+                });
+            
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.error || 'Failed to analyze location');
+            }
+            
+            const data = await response.json();
+            displayAnalysisResults(locationName, data.weather, data.risk_analysis);
+            
+        } catch (error) {
+            console.error('Error:', error);
+            showError(error.message || 'Failed to analyze location. Please try again.');
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    // Display analysis results
+    function displayAnalysisResults(locationName, weather, riskAnalysis) {
+        const riskLevel = riskAnalysis.risk_level.toLowerCase();
+        const riskClass = `risk-${riskLevel}`;
+        
+        const html = `
+            <div class="p-4 rounded-lg border ${riskClass} mb-6">
+                <h3 class="text-lg font-semibold mb-3">🌤️ Current Weather</h3>
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <p class="text-sm text-gray-600">Temperature</p>
+                        <p class="text-xl font-bold">${weather.temperature}°C</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-600">Conditions</p>
+                        <p class="text-lg">${weather.condition}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-600">Humidity</p>
+                        <p class="text-lg">${weather.humidity}%</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-600">Wind</p>
+                        <p class="text-lg">${weather.wind_speed} km/h</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 rounded-lg border ${riskClass}">
+                <h3 class="text-lg font-semibold mb-3">⚠️ Risk Assessment</h3>
+                <div class="mb-4">
+                    <div class="flex justify-between mb-1">
+                        <span class="text-sm font-medium">Risk Level</span>
+                        <span class="text-sm font-semibold ${riskLevel === 'high' ? 'text-red-600' : riskLevel === 'medium' ? 'text-yellow-600' : 'text-green-600'}">
+                            ${riskAnalysis.risk_level} Risk
+                        </span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2.5">
+                        <div class="h-2.5 rounded-full ${riskLevel === 'high' ? 'bg-red-600' : riskLevel === 'medium' ? 'bg-yellow-500' : 'bg-green-500'}" 
+                             style="width: ${riskLevel === 'high' ? '90%' : riskLevel === 'medium' ? '60%' : '30%'}"></div>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <p class="text-sm text-gray-600 mb-1">Potential Hazard</p>
+                    <p class="font-medium">${riskAnalysis.disaster_type || 'No immediate hazards detected'}</p>
+                </div>
+                
+                <div>
+                    <p class="text-sm text-gray-600 mb-2">Recommendations:</p>
+                    <ul class="space-y-2">
+                        ${riskAnalysis.recommendations.map(rec => `
+                            <li class="flex items-start">
+                                <i class="fas fa-check-circle text-green-500 mt-1 mr-2"></i>
+                                <span>${rec}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+            </div>
+        `;
+        
+        analysisResults.innerHTML = html;
+    }
+
+    // Handle search form submission
+    document.getElementById('search-location-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const locationInput = document.getElementById('location-query');
+        const query = locationInput.value.trim();
+        
+        if (!query) {
+            showError('Please enter a location');
+            return;
+        }
+        
+        setLoading(true);
+        document.getElementById('debug-info').innerHTML = 'Searching for location...';
+        
+        try {
+            console.log('Searching for location:', query);
+            
+            // First search for the location
+            const apiUrl = '/api/search-location';
+            console.log('Making request to:', apiUrl);
+            
+            const searchResponse = await fetch(apiUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({ query: query })
+            }).catch(error => {
+                console.error('Network error:', error);
+                throw new Error('Network error. Please check your connection.');
+            });
+            
+            console.log('Search response status:', searchResponse.status);
+            
+            let searchData;
+            try {
+                searchData = await searchResponse.json();
+                console.log('Search response data:', searchData);
+            } catch (parseError) {
+                console.error('Error parsing JSON:', parseError);
+                const responseText = await searchResponse.text();
+                console.error('Raw response:', responseText);
+                throw new Error('Invalid response from server. Please try again.');
+            }
+            
+            if (!searchResponse.ok || !searchData.success) {
+                const errorMsg = searchData.error || 'Failed to find location';
+                console.error('Search API error:', errorMsg);
+                throw new Error(errorMsg);
+            }
+            
+            // Extract location data from response
+            let latitude, longitude, displayName;
+            
+            // Check if response has data object (new format)
+            if (searchData.data) {
+                latitude = searchData.data.latitude || searchData.data.lat;
+                longitude = searchData.data.longitude || searchData.data.lng;
+                displayName = searchData.data.display_name || 
+                             (searchData.data.address ? 
+                                 `${searchData.data.address.city || ''} ${searchData.data.address.state || ''}`.trim() : 
+                                 '');
+            } 
+            // Fallback to root level properties (old format)
+            else {
+                latitude = searchData.lat;
+                longitude = searchData.lng;
+                displayName = searchData.display_name || query;
+            }
+            
+            console.log('Extracted location:', { latitude, longitude, displayName });
+            
+            if (!latitude || !longitude) {
+                throw new Error('Could not determine location coordinates');
+            }
+            
+            if (latitude && longitude) {
+                console.log('Analyzing location:', latitude, longitude);
+                
+                // Then analyze the location
+                const analysisResponse = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        lat: latitude,
+                        lon: longitude
+                    })
+                });
+                
+                const analysisData = await analysisResponse.json();
+                console.log('Analysis response:', analysisData);
+                
+                if (!analysisResponse.ok || !analysisData.success) {
+                    throw new Error(analysisData.error || 'Failed to analyze location');
+                }
+                
+                // Show results
+                locationPage.classList.add('hidden');
+                resultsPage.classList.remove('hidden');
+                locationTitle.textContent = searchData.display_name || query;
+                displayAnalysisResults(
+                    displayName,
+                    analysisData.weather,
+                    analysisData.risk_analysis
+                );
+            } else {
+                throw new Error('Invalid location data received');
+            }
+            
+        } catch (error) {
+            console.error('Search error:', error);
+            let errorMessage = error.message || 'Failed to process location. Please try again.';
+            
+            // Handle specific error cases
+            if (errorMessage.includes('NetworkError')) {
+                errorMessage = 'Network error. Please check your internet connection.';
+            } else if (errorMessage.includes('Failed to fetch')) {
+                errorMessage = 'Could not connect to the server. Please try again later.';
+            } else if (errorMessage.includes('Unexpected token')) {
+                errorMessage = 'Invalid response from server. Please try again.';
+            }
+            
+            showError(errorMessage);
+        } finally {
+            setLoading(false);
+        }
+    });
+
+    // Reset the form
+    function resetForm() {
+        locationPage.classList.remove('hidden');
+        resultsPage.classList.add('hidden');
+        analysisResults.innerHTML = '';
+        document.getElementById('location-query').value = '';
+        window.scrollTo(0, 0);
+    }
+
+    // Initialize the app
+    document.addEventListener('DOMContentLoaded', () => {
+        // Set current year in footer if exists
+        const yearElement = document.getElementById('current-year');
+        if (yearElement) {
+            yearElement.textContent = new Date().getFullYear();
+        }
+        
+        // Set up back button
+        const backButton = document.getElementById('back-btn');
+        if (backButton) {
+            backButton.addEventListener('click', resetForm);
+        }
+        
+        // Set up GPS button
+        const gpsButton = document.getElementById('gps-btn');
+        if (gpsButton) {
+            gpsButton.addEventListener('click', detectGPS);
+        }
+        
+        // Set up IP location button
+        const ipButton = document.getElementById('ip-btn');
+        if (ipButton) {
+            ipButton.addEventListener('click', detectIP);
+        }
+    });
+    </script>
+</body>
+</html>

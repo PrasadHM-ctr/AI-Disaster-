@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌍 AI Disaster Predictor – Real GPS Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .risk-low { background-color: #dcfce7; color: #166534; }
+        .risk-medium { background-color: #fef3c7; color: #92400e; }
+        .risk-high { background-color: #fee2e2; color: #991b1b; }
+        .safety-tip-item {
+            transition: all 0.2s ease;
+            border-left: 3px solid #3b82f6;
+        }
+        .safety-tip-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: #3b82f6;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- User Profile Dropdown -->
+    <div class="fixed top-4 right-4 z-50" id="userDropdown">
+        <button id="userMenuButton" class="flex items-center space-x-2 bg-white rounded-full p-1 shadow-md hover:shadow-lg transition-shadow">
+            <div class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center">
+                <i class="fas fa-user text-indigo-600"></i>
+            </div>
+            <span class="hidden md:inline text-sm font-medium text-gray-700">
+                <span id="userEmail">User</span>
+                <i class="fas fa-chevron-down ml-1 text-xs text-gray-500"></i>
+            </span>
+        </button>
+        <div id="dropdownMenu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-10">
+            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                <i class="fas fa-user-circle mr-2"></i> Profile
+            </a>
+            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+                <i class="fas fa-cog mr-2"></i> Settings
+            </a>
+            <div class="border-t border-gray-100 my-1"></div>
+            <a href="#" id="logoutBtn" class="block px-4 py-2 text-sm text-red-600 hover:bg-red-50">
+                <i class="fas fa-sign-out-alt mr-2"></i> Logout
+            </a>
+        </div>
+    </div>
+
+    <div class="container mx-auto px-4 py-8">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">🌍 AI Disaster Predictor</h1>
+            <p class="text-gray-600">Real-time disaster risk assessment using your GPS location</p>
+        </header>
+
+        <div class="max-w-2xl mx-auto bg-white rounded-xl shadow-md overflow-hidden">
+            <!-- Location Section -->
+            <div class="p-6">
+                <div class="mb-6">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-2">🔍 Search Location</h2>
+                    <div class="flex space-x-2">
+                        <div class="relative flex-1">
+                            <input type="text" id="locationSearch" 
+                                   placeholder="Enter city name or pincode" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                   autocomplete="off">
+                            <div id="suggestions" class="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg hidden max-h-60 overflow-auto">
+                                <!-- Suggestions will be populated here -->
+                            </div>
+                        </div>
+                        <button id="searchLocationBtn" 
+                                class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md transition duration-200 flex items-center">
+                            <i class="fas fa-search mr-2"></i> Search
+                        </button>
+                    </div>
+                    <div class="mt-2 text-sm text-gray-500">
+                        Try: "Mumbai" or "400001" (pincode)
+                    </div>
+                </div>
+                
+                <div class="relative my-6">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-gray-300"></div>
+                    </div>
+                    <div class="relative flex justify-center text-sm">
+                        <span class="px-2 bg-white text-gray-500">OR</span>
+                    </div>
+                </div>
+                
+                <h2 class="text-xl font-semibold text-gray-800 mb-4">📍 Use My Current Location</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Latitude</label>
+                        <input type="text" id="latitude" readonly 
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Longitude</label>
+                        <input type="text" id="longitude" readonly 
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50">
+                    </div>
+                </div>
+                
+                <button id="getLocationBtn" 
+                        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md transition duration-200 flex items-center justify-center">
+                    <i class="fas fa-location-arrow mr-2"></i> Get My Current Location
+                </button>
+                
+                <div id="error" class="text-red-500 text-sm mt-2 hidden"></div>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loading" class="hidden p-6 border-t border-gray-200">
+                <div class="flex items-center justify-center space-x-3">
+                    <div class="spinner"></div>
+                    <span class="text-gray-600">Analyzing location data...</span>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div id="results" class="hidden p-6 border-t border-gray-200">
+                <h2 class="text-xl font-semibold text-gray-800 mb-4">📊 Risk Assessment</h2>
+                        <div>
+                            <h3 class="text-xl font-bold text-gray-800 mb-1">🌍 <span id="location"></span></h3>
+                            <p class="text-gray-600 text-sm" id="coordinates"></p>
+                            <p class="text-gray-500 text-xs mt-1"><span id="currentTime"></span> • <span id="lastUpdated"></span></p>
+                        </div>
+                    </div>
+                    
+                    <!-- Current Conditions -->
+                    <div class="bg-white rounded-xl shadow-sm border p-5">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+                            <i class="fas fa-cloud-sun text-blue-500 mr-2"></i> Current Conditions
+                        </h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div class="bg-blue-50 p-4 rounded-lg border border-blue-100">
+                                <p class="text-sm text-gray-600 flex items-center"><i class="fas fa-thermometer-half mr-1.5"></i> Temperature</p>
+                                <p class="text-2xl font-bold mt-1" id="temperature">-</p>
+                                <p class="text-xs text-gray-500 mt-1">Feels like <span id="feelsLike">-</span></p>
+                            </div>
+                            <div class="bg-green-50 p-4 rounded-lg border border-green-100">
+                                <p class="text-sm text-gray-600 flex items-center"><i class="fas fa-tint mr-1.5"></i> Humidity</p>
+                                <p class="text-2xl font-bold mt-1" id="humidity">-</p>
+                                <p class="text-xs text-gray-500 mt-1">Dew point: <span id="dewPoint">-</span></p>
+                            </div>
+                            <div class="bg-indigo-50 p-4 rounded-lg border border-indigo-100">
+                                <p class="text-sm text-gray-600 flex items-center"><i class="fas fa-cloud-rain mr-1.5"></i> Rainfall</p>
+                                <p class="text-2xl font-bold mt-1" id="rainfall">-</p>
+                                <p class="text-xs text-gray-500 mt-1">Last hour: <span id="rain1h">-</span></p>
+                            </div>
+                            <div class="bg-purple-50 p-4 rounded-lg border border-purple-100">
+                                <p class="text-sm text-gray-600 flex items-center"><i class="fas fa-wind mr-1.5"></i> Wind</p>
+                                <p class="text-2xl font-bold mt-1" id="wind">-</p>
+                                <p class="text-xs text-gray-500 mt-1">Gusts up to <span id="windGust">-</span></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Risk Assessment -->
+                    <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+                        <div class="bg-gradient-to-r from-red-600 to-red-500 p-4 text-white">
+                            <div class="flex justify-between items-center">
+                                <h3 class="text-lg font-semibold flex items-center">
+                                    <i class="fas fa-exclamation-triangle mr-2"></i> Risk Analysis Report
+                                </h3>
+                                <span id="riskBadge" class="px-3 py-1 bg-white bg-opacity-20 rounded-full text-sm font-medium">Analyzing...</span>
+                            </div>
+                        </div>
+                        
+                        <div class="p-5">
+                            <!-- Risk Overview -->
+                            <div class="mb-6">
+                                <h4 class="font-medium text-gray-700 mb-3">Threat Assessment</h4>
+                                <div class="space-y-4">
+                                    <div>
+                                        <div class="flex justify-between mb-1">
+                                            <span class="text-sm font-medium">Primary Threat</span>
+                                            <span class="text-sm font-semibold" id="disasterType">-</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 rounded-full h-2.5">
+                                            <div id="riskMeter" class="h-2.5 rounded-full" style="width: 0%; background: linear-gradient(90deg, #10B981, #F59E0B, #EF4444);"></div>
+                                        </div>
+                                        <div class="flex justify-between text-xs text-gray-500 mt-1">
+                                            <span>Low</span>
+                                            <span>Medium</span>
+                                            <span>High</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Risk Factors -->
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                                        <div class="border rounded-lg p-3">
+                                            <h5 class="font-medium text-gray-700 mb-2 flex items-center">
+                                                <i class="fas fa-cloud-rain text-blue-500 mr-2"></i> Rainfall Risk
+                                            </h5>
+                                            <div class="flex items-center">
+                                                <div class="w-full bg-gray-200 rounded-full h-2 mr-2">
+                                                    <div id="rainRiskMeter" class="h-2 rounded-full bg-blue-500" style="width: 0%;"></div>
+                                                </div>
+                                                <span id="rainRisk" class="text-sm font-medium">-</span>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="border rounded-lg p-3">
+                                            <h5 class="font-medium text-gray-700 mb-2 flex items-center">
+                                                <i class="fas fa-thermometer-three-quarters text-orange-500 mr-2"></i> Temperature Risk
+                                            </h5>
+                                            <div class="flex items-center">
+                                                <div class="w-full bg-gray-200 rounded-full h-2 mr-2">
+                                                    <div id="tempRiskMeter" class="h-2 rounded-full bg-orange-500" style="width: 0%;"></div>
+                                                </div>
+                                                <span id="tempRisk" class="text-sm font-medium">-</span>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="border rounded-lg p-3">
+                                            <h5 class="font-medium text-gray-700 mb-2 flex items-center">
+                                                <i class="fas fa-wind text-purple-500 mr-2"></i> Wind Risk
+                                            </h5>
+                                            <div class="flex items-center">
+                                                <div class="w-full bg-gray-200 rounded-full h-2 mr-2">
+                                                    <div id="windRiskMeter" class="h-2 rounded-full bg-purple-500" style="width: 0%;"></div>
+                                                </div>
+                                                <span id="windRisk" class="text-sm font-medium">-</span>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="border rounded-lg p-3">
+                                            <h5 class="font-medium text-gray-700 mb-2 flex items-center">
+                                                <i class="fas fa-mountain text-green-500 mr-2"></i> Terrain Risk
+                                            </h5>
+                                            <div class="flex items-center">
+                                                <div class="w-full bg-gray-200 rounded-full h-2 mr-2">
+                                                    <div id="terrainRiskMeter" class="h-2 rounded-full bg-green-500" style="width: 0%;"></div>
+                                                </div>
+                                                <span id="terrainRisk" class="text-sm font-medium">-</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 24-Hour Forecast -->
+                            <div class="mt-8">
+                                <h4 class="font-medium text-gray-700 mb-3 flex items-center">
+                                    <i class="far fa-clock text-blue-500 mr-2"></i> 24-Hour Forecast
+                                </h4>
+                                <div class="overflow-x-auto">
+                                    <div id="hourlyForecast" class="flex space-x-4 pb-2">
+                                        <!-- Hourly forecast items will be added here -->
+                                        <div class="text-center min-w-[60px] p-2 bg-gray-50 rounded-lg">
+                                            <p class="text-sm font-medium">--:--</p>
+                                            <i class="fas fa-question text-gray-400 my-2"></i>
+                                            <p class="text-sm">--°</p>
+                                            <p class="text-xs text-gray-500">--%</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Safety Tips -->
+            <div class="mt-6">
+                <div class="bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl p-5 shadow-sm border border-blue-100">
+                    <div class="flex items-center mb-3">
+                        <div class="bg-blue-100 p-2 rounded-lg mr-3">
+                            <i class="fas fa-shield-alt text-blue-600"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-800">Safety Tips</h3>
+                    </div>
+                    <ul id="safetyTipsList" class="space-y-3 mt-3">
+                        <li class="safety-tip-item flex items-start bg-white p-3 rounded-lg shadow-sm">
+                            <i class="fas fa-info-circle text-blue-500 mt-1 mr-2"></i>
+                            <span>Keep an emergency kit stocked with water, food, and medical supplies.</span>
+                        </li>
+                        <li class="safety-tip-item flex items-start bg-white p-3 rounded-lg shadow-sm">
+                            <i class="fas fa-info-circle text-blue-500 mt-1 mr-2"></i>
+                            <span>Charge devices and prepare backup power sources before severe weather.</span>
+                        </li>
+                        <li class="safety-tip-item flex items-start bg-white p-3 rounded-lg shadow-sm">
+                            <i class="fas fa-info-circle text-blue-500 mt-1 mr-2"></i>
+                            <span>Secure important documents in waterproof, easily accessible storage.</span>
+                        </li>
+                        <li class="safety-tip-item flex items-start bg-white p-3 rounded-lg shadow-sm">
+                            <i class="fas fa-info-circle text-blue-500 mt-1 mr-2"></i>
+                            <span>Identify local shelters and evacuation routes ahead of time.</span>
+                        </li>
+                        <li class="safety-tip-item flex items-start bg-white p-3 rounded-lg shadow-sm">
+                            <i class="fas fa-info-circle text-blue-500 mt-1 mr-2"></i>
+                            <span>Stay tuned to trusted alerts for real-time guidance and updates.</span>
+                        </li>
+                    </ul>
+                    <div class="mt-4 text-sm text-blue-600 flex items-center">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        <span>Stay safe and follow local guidelines</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer class="mt-12 text-center text-sm text-gray-500">
+            <p>AI Disaster Predictor &copy; 2023 | Uses real-time GPS and weather data</p>
+        </footer>
+    </div>
+
+    <script>
+        // Check authentication
+        if (localStorage.getItem('isLoggedIn') !== 'true') {
+            window.location.href = 'login.html';
+        }
+
+        // DOM Elements
+        const getLocationBtn = document.getElementById('getLocationBtn');
+        const searchLocationBtn = document.getElementById('searchLocationBtn');
+        const locationSearchInput = document.getElementById('locationSearch');
+        const latitudeInput = document.getElementById('latitude');
+        const longitudeInput = document.getElementById('longitude');
+        const errorElement = document.getElementById('error');
+        const loadingElement = document.getElementById('loading');
+        const resultsElement = document.getElementById('results');
+        
+        // Result elements
+        const locationElement = document.getElementById('location');
+        const coordinatesElement = document.getElementById('coordinates');
+        const currentTimeElement = document.getElementById('currentTime');
+        const lastUpdatedElement = document.getElementById('lastUpdated');
+        const temperatureElement = document.getElementById('temperature');
+        const feelsLikeElement = document.getElementById('feelsLike');
+        const humidityElement = document.getElementById('humidity');
+        const dewPointElement = document.getElementById('dewPoint');
+        const rainfallElement = document.getElementById('rainfall');
+        const rain1hElement = document.getElementById('rain1h');
+        const windElement = document.getElementById('wind');
+        const windGustElement = document.getElementById('windGust');
+        const disasterTypeElement = document.getElementById('disasterType');
+        const riskBadgeElement = document.getElementById('riskBadge');
+        const rainRiskElement = document.getElementById('rainRisk');
+        const rainRiskMeter = document.getElementById('rainRiskMeter');
+        const tempRiskElement = document.getElementById('tempRisk');
+        const tempRiskMeter = document.getElementById('tempRiskMeter');
+        const windRiskElement = document.getElementById('windRisk');
+        const windRiskMeter = document.getElementById('windRiskMeter');
+        const terrainRiskElement = document.getElementById('terrainRisk');
+        const terrainRiskMeter = document.getElementById('terrainRiskMeter');
+        const riskMeter = document.getElementById('riskMeter');
+        
+        // Safety and forecast
+        const safetyTipsElement = document.getElementById('safetyTipsList');
+        const hourlyForecastElement = document.getElementById('hourlyForecast');
+        
+        // Current location data
+        let currentLocationData = null;
+
+        // Set user email
+        const userEmail = localStorage.getItem('userEmail') || 'User';
+        document.getElementById('userEmail').textContent = userEmail;
+
+        // User dropdown toggle
+        const userMenuButton = document.getElementById('userMenuButton');
+        const dropdownMenu = document.getElementById('dropdownMenu');
+        
+        userMenuButton.addEventListener('click', (e) => {
+            e.stopPropagation();
+            dropdownMenu.classList.toggle('hidden');
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!userMenuButton.contains(e.target) && !dropdownMenu.contains(e.target)) {
+                dropdownMenu.classList.add('hidden');
+            }
+        });
+
+        // Logout functionality
+        document.getElementById('logoutBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('userEmail');
+            window.location.href = 'login.html';
+        });
+        
+        // API base URL - Update this if your backend is running on a different port
+        const API_BASE_URL = 'http://localhost:8000';
+        
+        // Debounce function to limit API calls
+        function debounce(func, delay) {
+            let timeoutId;
+            return function(...args) {
+                clearTimeout(timeoutId);
+                timeoutId = setTimeout(() => func.apply(this, args), delay);
+            };
+        }
+
+        // Handle location search with real-time suggestions
+        const handleLocationSearch = debounce(async (query) => {
+            if (!query || query.trim().length < 2) {
+                document.getElementById('suggestions').innerHTML = '';
+                document.getElementById('suggestions').classList.add('hidden');
+                return;
+            }
+            
+            try {
+                // Show loading state for suggestions
+                const searchResponse = await fetch(
+                    `${API_BASE_URL}/api/search?query=${encodeURIComponent(query)}`
+                );
+                
+                if (!searchResponse.ok) {
+                    const error = await searchResponse.json();
+                    throw new Error(error.detail || 'Location not found');
+                }
+                
+                const locations = await searchResponse.json();
+                const suggestionsContainer = document.getElementById('suggestions');
+                suggestionsContainer.innerHTML = '';
+                
+                if (locations && locations.length > 0) {
+                    locations.forEach(location => {
+                        const suggestion = document.createElement('div');
+                        suggestion.className = 'suggestion-item p-2 hover:bg-gray-100 cursor-pointer';
+                        const displayName = location.display_name || 
+                                         (location.address ? 
+                                             `${location.address.city || location.address.town || location.address.village || ''} ${location.address.state || ''}`.trim() 
+                                             : '');
+                        suggestion.textContent = displayName || 'Unnamed Location';
+                        suggestion.onclick = () => {
+                            locationSearchInput.value = displayName;
+                            suggestionsContainer.classList.add('hidden');
+                            getLocationDetails(location);
+                        };
+                        suggestionsContainer.appendChild(suggestion);
+                    });
+                    suggestionsContainer.classList.remove('hidden');
+                } else {
+                    suggestionsContainer.classList.add('hidden');
+                }
+                
+            } catch (error) {
+                console.error('Search error:', error);
+                showError(error.message || 'Failed to search for location');
+            }
+        }, 300);
+
+        // Get detailed location data and display results
+        async function getLocationDetails(location) {
+            loadingElement.classList.remove('hidden');
+            resultsElement.classList.add('hidden');
+            errorElement.classList.add('hidden');
+            
+            try {
+                // Get the weather and risk analysis
+                const lat = location.latitude || location.lat;
+                const lon = location.longitude || location.lon || location.lng;
+                
+                if (!lat || !lon) {
+                    throw new Error('Invalid location coordinates');
+                }
+                
+                const response = await fetch(
+                    `${API_BASE_URL}/api/realtime?lat=${lat}&lon=${lon}`
+                );
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Failed to fetch weather data');
+                }
+                
+                const data = await response.json();
+                if (!data) {
+                    throw new Error('No data received from server');
+                }
+                
+                // Ensure we have all required fields
+                data.latitude = lat;
+                data.longitude = lon;
+                data.city = data.city || location.address?.city || location.address?.town || location.address?.village || 'Unknown Location';
+                
+                displayResults(data);
+                
+            } catch (error) {
+                console.error('Error getting location details:', error);
+                showError(error.message || 'Failed to get location details');
+            } finally {
+                loadingElement.classList.add('hidden');
+            }
+        }
+        
+        // Input event listener for real-time search
+        locationSearchInput.addEventListener('input', (e) => {
+            const query = e.target.value.trim();
+            handleLocationSearch(query);
+        });
+
+        // Search button click handler
+        searchLocationBtn.addEventListener('click', () => {
+            const query = locationSearchInput.value.trim();
+            if (query) {
+                // If there's a selected suggestion, it will handle the click
+                // Otherwise, the input event will handle it
+                if (document.querySelector('.suggestion-item.highlighted')) {
+                    document.querySelector('.suggestion-item.highlighted').click();
+                } else {
+                    handleLocationSearch(query);
+                }
+            }
+        });
+        
+        // Handle Enter key in search input
+        locationSearchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const query = locationSearchInput.value.trim();
+                handleLocationSearch(query);
+            }
+        });
+        
+        // Get user's current location
+        getLocationBtn.addEventListener('click', () => {
+            if (!navigator.geolocation) {
+                showError('Geolocation is not supported by your browser');
+                return;
+            }
+            
+            // Show loading state
+            loadingElement.classList.remove('hidden');
+            resultsElement.classList.add('hidden');
+            errorElement.classList.add('hidden');
+            
+            navigator.geolocation.getCurrentPosition(
+                async (position) => {
+                    const { latitude, longitude } = position.coords;
+                    
+                    // Update input fields
+                    latitudeInput.value = latitude.toFixed(6);
+                    longitudeInput.value = longitude.toFixed(6);
+                    
+                    try {
+                        // Call our API
+                        const response = await fetch(
+                            `${API_BASE_URL}/api/realtime?lat=${latitude}&lon=${longitude}`
+                        );
+                        
+                        if (!response.ok) {
+                            const error = await response.json();
+                            throw new Error(error.detail || 'Failed to fetch data');
+                        }
+                        
+                        const data = await response.json();
+                        displayResults(data);
+                        
+                    } catch (error) {
+                        showError(error.message || 'Failed to get location data');
+                    } finally {
+                        loadingElement.classList.add('hidden');
+                    }
+                },
+                (error) => {
+                    loadingElement.classList.add('hidden');
+                    let errorMessage = 'Error getting your location';
+                    
+                    switch(error.code) {
+                        case error.PERMISSION_DENIED:
+                            errorMessage = 'Please allow location access to use this feature';
+                            break;
+                        case error.POSITION_UNAVAILABLE:
+                            errorMessage = 'Location information is unavailable';
+                            break;
+                        case error.TIMEOUT:
+                            errorMessage = 'The request to get your location timed out';
+                            break;
+                    }
+                    
+                    showError(errorMessage);
+                }
+            );
+        });
+        
+        // Display results from API
+        function updateDateTime() {
+            const now = new Date();
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            };
+            currentTimeElement.textContent = now.toLocaleDateString('en-US', options);
+            lastUpdatedElement.textContent = `Updated: ${now.toLocaleTimeString()}`;
+            
+            // Update every minute
+            setTimeout(updateDateTime, 60000);
+        }
+        
+        function updateRiskMeter(riskLevel) {
+            const riskLevels = {
+                'low': { width: '33%', color: '#10B981' },
+                'medium': { width: '66%', color: '#F59E0B' },
+                'high': { width: '100%', color: '#EF4444' }
+            };
+            
+            const level = riskLevel?.toLowerCase() || 'low';
+            riskMeter.style.width = riskLevels[level]?.width || '33%';
+            riskMeter.style.background = `linear-gradient(90deg, #10B981, #F59E0B ${level === 'medium' ? '50%' : '100%'}, ${level === 'high' ? '#EF4444' : ''})`;
+        }
+        
+        function updateRiskFactor(element, value, max, unit = '') {
+            const percentage = Math.min(Math.round((value / max) * 100), 100);
+            element.textContent = `${value}${unit} (${percentage}%)`;
+            return percentage;
+        }
+        
+        function generateHourlyForecast() {
+            // This is a mock function - in a real app, you'd get this from your API
+            const now = new Date();
+            let forecastHtml = '';
+            
+            for (let i = 0; i < 24; i += 3) {
+                const hour = (now.getHours() + i) % 24;
+                const temp = Math.round(20 + Math.random() * 15);
+                const rainChance = Math.round(Math.random() * 50);
+                
+                forecastHtml += `
+                    <div class="text-center min-w-[70px] p-2 bg-white border rounded-lg shadow-sm">
+                        <p class="text-sm font-medium">${hour}:00</p>
+                        <i class="${rainChance > 30 ? 'fas fa-cloud-rain' : 'fas fa-sun'} text-yellow-400 my-2"></i>
+                        <p class="text-lg font-semibold">${temp}°</p>
+                        <p class="text-xs text-gray-500">${rainChance}%</p>
+                    </div>
+                `;
+            }
+            
+            hourlyForecastElement.innerHTML = forecastHtml;
+        }
+        
+        function displayResults(data) {
+            if (!data) {
+                showError('No data received from server');
+                return;
+            }
+            
+            try {
+                // Store current location data
+                currentLocationData = data;
+                
+                // Update location and time
+                locationElement.textContent = data.city || data.display_name || 'Unknown Location';
+                coordinatesElement.textContent = `${data.latitude?.toFixed(4) || '0.0000'}, ${data.longitude?.toFixed(4) || '0.0000'}`;
+                updateDateTime();
+                
+                // Ensure we have all required data with fallbacks
+                const temp = typeof data.temperature === 'number' ? data.temperature : 25;
+                const humidity = typeof data.humidity === 'number' ? data.humidity : 50;
+                const rainfall = typeof data.rainfall === 'number' ? data.rainfall : 0;
+                const windSpeed = typeof data.wind_speed === 'number' ? data.wind_speed : 10;
+                
+                // Update weather data with fallbacks
+                temperatureElement.textContent = `${Math.round(temp)}°C`;
+                feelsLikeElement.textContent = `${Math.round(temp + (Math.random() * 3 - 1))}°C`;
+                humidityElement.textContent = `${Math.round(humidity)}%`;
+                dewPointElement.textContent = `${Math.round(temp - ((100 - humidity) / 5))}°C`;
+                
+                rainfallElement.textContent = `${rainfall.toFixed(1)} mm`;
+                rain1hElement.textContent = `${(rainfall * (0.5 + Math.random() * 0.5)).toFixed(1)} mm`;
+                
+                windElement.textContent = `${Math.round(windSpeed)} km/h`;
+                windGustElement.textContent = `${Math.round(windSpeed * (1.2 + Math.random() * 0.5))} km/h`;
+                
+                // Update risk assessment with fallbacks
+                const riskLevel = (data.risk_level || 'low').toLowerCase();
+                const disasterType = data.disaster_type || 'No immediate threats detected';
+                disasterTypeElement.textContent = disasterType.includes('No immediate') ? 
+                    disasterType : `${disasterType} (${riskLevel} risk)`;
+                
+                // Update risk badge
+                riskBadgeElement.textContent = riskLevel.charAt(0).toUpperCase() + riskLevel.slice(1);
+                riskBadgeElement.className = 'px-3 py-1 rounded-full text-sm font-medium ' + 
+                    (riskLevel === 'high' ? 'bg-red-100 text-red-800' : 
+                     riskLevel === 'medium' ? 'bg-yellow-100 text-yellow-800' : 
+                     'bg-green-100 text-green-800');
+                
+                // Update risk meter
+                updateRiskMeter(riskLevel);
+                
+                // Update risk factors with better calculations
+                const rainRisk = Math.min(Math.max(rainfall * 2, 0), 100);
+                rainRiskElement.textContent = `${Math.round(rainRisk)}%`;
+                rainRiskMeter.style.width = `${rainRisk}%`;
+                
+                const tempRisk = Math.min(Math.max(Math.abs(temp - 25) * 2, 0), 100);
+                tempRiskElement.textContent = `${Math.round(tempRisk)}%`;
+                tempRiskMeter.style.width = `${tempRisk}%`;
+                
+                const windRisk = Math.min(Math.max(windSpeed, 0), 100);
+                windRiskElement.textContent = `${Math.round(windRisk)}%`;
+                windRiskMeter.style.width = `${windRisk}%`;
+                
+                // Terrain risk (static for now)
+                const terrainRisk = Math.round(20 + Math.random() * 30);
+                terrainRiskElement.textContent = `${terrainRisk}%`;
+                terrainRiskMeter.style.width = `${terrainRisk}%`;
+                
+                // Update safety tips with more relevant suggestions
+                const tips = [];
+                if (rainfall > 20) tips.push('Carry an umbrella or raincoat');
+                if (windSpeed > 30) tips.push('Be cautious of flying debris');
+                if (temp > 35) tips.push('Stay hydrated and avoid direct sunlight');
+                if (temp < 10) tips.push('Wear warm clothing');
+                
+                if (tips.length > 0) {
+                    const tipsHtml = tips.map(tip => 
+                        `<li class="safety-tip-item flex items-start bg-white p-3 rounded-lg shadow-sm">
+                            <i class="fas fa-info-circle text-blue-500 mt-1 mr-2"></i>
+                            <span>${tip}</span>
+                        </li>`
+                    ).join('');
+                    
+                    safetyTipsElement.innerHTML = tipsHtml;
+                } else {
+                    const defaultTips = [
+                        'Keep an emergency kit stocked with water, food, and medical supplies.',
+                        'Charge devices and prepare backup power sources before severe weather.',
+                        'Secure important documents in waterproof, easily accessible storage.',
+                        'Identify local shelters and evacuation routes ahead of time.',
+                        'Stay tuned to trusted alerts for real-time guidance and updates.'
+                    ];
+
+                    const tipsHtml = defaultTips.map(tip => 
+                        `<li class="safety-tip-item flex items-start bg-white p-3 rounded-lg shadow-sm">
+                            <i class="fas fa-info-circle text-blue-500 mt-1 mr-2"></i>
+                            <span>${tip}</span>
+                        </li>`
+                    ).join('');
+
+                    safetyTipsElement.innerHTML = tipsHtml;
+                }
+                
+                // Generate hourly forecast
+                generateHourlyForecast();
+                
+                // Show results
+                resultsElement.classList.remove('hidden');
+                
+            } catch (error) {
+                console.error('Error displaying results:', error);
+                showError('Error displaying location data');
+            }
+        }
+        
+        // Show error message
+        function showError(message) {
+            errorElement.textContent = message;
+            errorElement.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

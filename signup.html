@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Disaster Predictor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .auth-container {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            transition: background-color 0.3s ease;
+        }
+        .dark .auth-container {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        }
+        .auth-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        .dark .auth-card {
+            background: rgba(30, 41, 59, 0.9);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: #e2e8f0;
+        }
+        .btn-primary {
+            background: linear-gradient(90deg, #4f46e5 0%, #7c3aed 100%);
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+        .dark .text-gray-700 {
+            color: #e2e8f0;
+        }
+        .dark .text-gray-600 {
+            color: #94a3b8;
+        }
+        .dark input, .dark select {
+            background-color: #1e293b;
+            border-color: #334155;
+            color: #e2e8f0;
+        }
+        .dark input:focus, .dark select:focus {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.3);
+        }
+        .dark .border-gray-300 {
+            border-color: #334155;
+        }
+        .dark .bg-yellow-50 {
+            background-color: #3e2e00;
+        }
+        .dark .text-yellow-700 {
+            color: #fde047;
+        }
+        .dark .bg-red-50 {
+            background-color: #3f1d1d;
+        }
+        .dark .text-red-700 {
+            color: #f87171;
+        }
+        .dark .bg-blue-50 {
+            background-color: #1e3a8a;
+        }
+        .dark .text-blue-700 {
+            color: #93c5fd;
+        }
+    </style>
+</head>
+<body class="auth-container flex items-center justify-center p-4 dark:bg-gray-900">
+    <!-- Theme Toggle -->
+    <button id="themeToggle" class="fixed top-4 right-4 p-2 rounded-full bg-white dark:bg-gray-800 shadow-md z-50">
+        <i class="fas fa-moon text-gray-700 dark:text-yellow-300 dark:hidden"></i>
+        <i class="fas fa-sun text-yellow-300 dark:block hidden"></i>
+    </button>
+
+    <div class="auth-card w-full max-w-md rounded-2xl shadow-xl overflow-hidden dark:bg-gray-800">
+        <div class="px-8 py-10">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold text-gray-800 dark:text-white mb-2">Create Account</h1>
+                <p class="text-gray-600 dark:text-gray-400">Join us to get started</p>
+            </div>
+            
+            <form id="signupForm" class="space-y-4">
+                <div id="signupError" class="hidden p-3 bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-400 rounded-md text-sm"></div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="firstName" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">First Name</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-user text-gray-400"></i>
+                            </div>
+                            <input type="text" id="firstName" name="firstName" required
+                                   class="w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                   placeholder="John">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="lastName" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Last Name</label>
+                        <div class="relative">
+                            <input type="text" id="lastName" name="lastName" required
+                                   class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                                   placeholder="Doe">
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-envelope text-gray-400"></i>
+                        </div>
+                        <input type="email" id="email" name="email" required
+                               class="w-full pl-10 pr-3 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                               placeholder="your@email.com">
+                    </div>
+                </div>
+                
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Password</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-lock text-gray-400"></i>
+                        </div>
+                        <input type="password" id="password" name="password" required
+                               class="w-full pl-10 pr-10 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                               placeholder="••••••••">
+                        <button type="button" class="absolute inset-y-0 right-0 pr-3 flex items-center" id="togglePassword">
+                            <i class="fas fa-eye text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"></i>
+                        </button>
+                    </div>
+                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Must be at least 8 characters</p>
+                </div>
+                
+                <div>
+                    <label for="confirmPassword" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Confirm Password</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-lock text-gray-400"></i>
+                        </div>
+                        <input type="password" id="confirmPassword" name="confirmPassword" required
+                               class="w-full pl-10 pr-10 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                               placeholder="••••••••">
+                        <button type="button" class="absolute inset-y-0 right-0 pr-3 flex items-center" id="toggleConfirmPassword">
+                            <i class="fas fa-eye text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="flex items-center">
+                    <input id="terms" name="terms" type="checkbox" 
+                           class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded dark:bg-gray-700 dark:border-gray-600">
+                    <label for="terms" class="ml-2 block text-sm text-gray-700 dark:text-gray-300">
+                        I agree to the <a href="#" class="text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">Terms</a> and <a href="#" class="text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">Privacy Policy</a>
+                    </label>
+                </div>
+                
+                <button type="submit" class="w-full btn-primary text-white py-2.5 px-4 rounded-lg font-medium flex items-center justify-center">
+                    <span id="signupBtnText">Create Account</span>
+                    <div id="signupSpinner" class="hidden ml-2 h-5 w-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                </button>
+            </form>
+            
+            <div class="mt-6 text-center text-sm">
+                <p class="text-gray-600 dark:text-gray-400">Already have an account? 
+                    <a href="login.html" class="font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">Sign in</a>
+                </p>
+            </div>
+        </div>
+        
+        <div class="bg-gray-50 dark:bg-gray-700/50 px-8 py-4 border-t border-gray-200 dark:border-gray-600 text-center">
+            <p class="text-xs text-gray-500 dark:text-gray-400">By continuing, you agree to our <a href="#" class="text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">Terms of Service</a> and <a href="#" class="text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">Privacy Policy</a></p>
+        </div>
+    </div>
+
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const html = document.documentElement;
+        
+        // Check for saved user preference, if any, on load of the page
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            html.classList.add('dark');
+        } else {
+            html.classList.remove('dark');
+        }
+        
+        // Toggle theme on button click
+        themeToggle.addEventListener('click', () => {
+            html.classList.toggle('dark');
+            localStorage.theme = html.classList.contains('dark') ? 'dark' : 'light';
+        });
+
+        // Toggle password visibility
+        function togglePasswordVisibility(inputId, buttonId) {
+            const passwordInput = document.getElementById(inputId);
+            const button = document.getElementById(buttonId);
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            button.innerHTML = type === 'password' ? '<i class="fas fa-eye text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"></i>' : 
+                                                    '<i class="fas fa-eye-slash text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"></i>';
+        }
+
+        document.getElementById('togglePassword').addEventListener('click', () => {
+            togglePasswordVisibility('password', 'togglePassword');
+        });
+
+        document.getElementById('toggleConfirmPassword').addEventListener('click', () => {
+            togglePasswordVisibility('confirmPassword', 'toggleConfirmPassword');
+        });
+
+        // Form submission
+        document.getElementById('signupForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const form = e.target;
+            const signupBtnText = document.getElementById('signupBtnText');
+            const signupSpinner = document.getElementById('signupSpinner');
+            const errorElement = document.getElementById('signupError');
+            
+            // Reset error state
+            errorElement.classList.add('hidden');
+            
+            // Validate form
+            const password = form.password.value;
+            const confirmPassword = form.confirmPassword.value;
+            
+            if (password !== confirmPassword) {
+                errorElement.textContent = 'Passwords do not match';
+                errorElement.classList.remove('hidden');
+                return;
+            }
+            
+            if (password.length < 8) {
+                errorElement.textContent = 'Password must be at least 8 characters';
+                errorElement.classList.remove('hidden');
+                return;
+            }
+            
+            if (!form.terms.checked) {
+                errorElement.textContent = 'You must agree to the terms and conditions';
+                errorElement.classList.remove('hidden');
+                return;
+            }
+            
+            // Show loading state
+            signupBtnText.textContent = 'Creating Account...';
+            signupSpinner.classList.remove('hidden');
+            
+            try {
+                // Simulate API call (replace with actual signup logic)
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                // For demo purposes, store user data in localStorage
+                const userData = {
+                    firstName: form.firstName.value,
+                    lastName: form.lastName.value,
+                    email: form.email.value,
+                    // In a real app, never store passwords in localStorage
+                    // This is just for demo purposes
+                    password: form.password.value
+                };
+                
+                localStorage.setItem('userData', JSON.stringify(userData));
+                localStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('userEmail', userData.email);
+                
+                // Redirect to main page
+                window.location.href = 'gps_frontend.html';
+            } catch (error) {
+                errorElement.textContent = error.message || 'An error occurred during signup. Please try again.';
+                errorElement.classList.remove('hidden');
+                signupBtnText.textContent = 'Create Account';
+                signupSpinner.classList.add('hidden');
+            }
+        });
+        
+        // Check if user is already logged in
+        if (localStorage.getItem('isLoggedIn') === 'true') {
+            window.location.href = 'gps_frontend.html';
+        }
+    </script>
+</body>
+</html>

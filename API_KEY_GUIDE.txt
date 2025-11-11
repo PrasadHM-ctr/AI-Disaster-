@@ -1,0 +1,154 @@
+╔══════════════════════════════════════════════════════════════════╗
+║                                                                  ║
+║           🔑 HOW TO GET YOUR FREE API KEY 🔑                    ║
+║                                                                  ║
+║              OpenWeatherMap API (100% FREE)                     ║
+║                                                                  ║
+╚══════════════════════════════════════════════════════════════════╝
+
+
+📋 STEP-BY-STEP GUIDE:
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 1: Go to OpenWeatherMap
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Open your browser and visit:
+👉 https://openweathermap.org/api
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 2: Sign Up (FREE)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Click "Sign Up" button (top right)
+2. Fill in:
+   - Username
+   - Email
+   - Password
+3. Agree to terms
+4. Click "Create Account"
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 3: Verify Email
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Check your email inbox
+2. Click the verification link
+3. Your account is now active!
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 4: Get Your API Key
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Log in to your account
+2. Go to "API keys" section
+   OR visit: https://home.openweathermap.org/api_keys
+3. You'll see a default API key already created!
+4. Copy the API key (looks like: a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6)
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 5: Add API Key to Your Project
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Open file: backend/main.py
+2. Find line 37 (around line 37)
+3. Replace:
+   
+   OPENWEATHER_API_KEY = "YOUR_API_KEY_HERE"
+   
+   With:
+   
+   OPENWEATHER_API_KEY = "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6"
+   
+   (Use your actual API key)
+
+4. Save the file
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 6: Wait 10 Minutes (IMPORTANT!)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+⚠️  New API keys take 10 minutes to activate!
+
+After adding your key, wait 10 minutes before testing.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 7: Test Your API Key
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Open this URL in your browser (replace YOUR_KEY):
+
+https://api.openweathermap.org/data/2.5/weather?q=London&appid=YOUR_KEY&units=metric
+
+If you see weather data in JSON format, it works! ✅
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ FREE TIER LIMITS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ 60 calls per minute
+✅ 1,000,000 calls per month
+✅ Current weather data
+✅ 5-day forecast
+✅ No credit card required!
+
+This is MORE than enough for testing and development!
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎉 YOU'RE DONE!
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Now you can:
+1. Start the backend: python backend/main.py
+2. Open frontend: frontend-realtime/index.html
+3. Get real-time disaster predictions!
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+❓ TROUBLESHOOTING:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Problem: "Invalid API key"
+Solution: Wait 10 minutes after creating account
+
+Problem: "401 Unauthorized"
+Solution: Check if you copied the key correctly
+
+Problem: "429 Too Many Requests"
+Solution: You've exceeded 60 calls/minute, wait a bit
+
+Problem: Can't find API key
+Solution: Go to https://home.openweathermap.org/api_keys
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📞 NEED HELP?
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+OpenWeather Support: https://openweathermap.org/faq
+API Documentation: https://openweathermap.org/api
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+
+🌍 Happy Disaster Predicting! Stay Safe! 🌍

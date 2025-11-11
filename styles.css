@@ -1,0 +1,121 @@
+:root{
+  --bg: #f6f9fb;
+  --card: #ffffff;
+  --muted: #6b7280;
+  --accent: #0ea5e9;
+  --accent-dark: #0366a6;
+  --success: #10b981;
+  --danger: #ef4444;
+  --glass: rgba(255,255,255,0.6);
+  --radius: 12px;
+  --shadow: 0 6px 18px rgba(16,24,40,0.08);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  background:linear-gradient(180deg,#eef7fb 0%,var(--bg) 100%);
+  color:#0f172a;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  padding:24px;
+}
+
+/* app container */
+.app{
+  max-width:1100px;
+  margin:0 auto;
+}
+
+/* Pages */
+.page{ display:none; transition:opacity .35s ease, transform .35s ease; opacity:0; transform: translateY(10px); }
+.page.active{ display:block; opacity:1; transform:none; }
+
+/* hero / header */
+.hero{
+  display:flex;
+  gap:18px;
+  align-items:center;
+  margin-bottom:18px;
+}
+.hero-text h1{ margin:0; font-size:1.7rem; }
+.lead{ margin:6px 0 0; color:var(--muted); }
+
+/* illustration */
+.family-svg{ width:220px; height:auto; border-radius:10px; box-shadow:var(--shadow); }
+
+/* card shared */
+.card{
+  background:var(--card);
+  border-radius:var(--radius);
+  padding:18px;
+  box-shadow:var(--shadow);
+  margin-bottom:18px;
+}
+
+/* form */
+label{ display:block; font-size:.85rem; margin-top:10px; color:#0f172a; }
+input[type="text"], input[type="password"], input[type="number"]{
+  width:100%; padding:10px 12px; margin-top:6px;
+  border:1px solid #e6eef6; border-radius:8px; background:linear-gradient(180deg,#fff,#fbfdff);
+  font-size:0.95rem;
+}
+.small{ font-size:.85rem; }
+.muted{ color:var(--muted); margin:8px 0 0; }
+
+.actions{ display:flex; gap:8px; margin-top:14px; justify-content:flex-end; }
+.btn{ background:transparent; border:1px solid #dbe7ef; padding:8px 12px; border-radius:10px; cursor:pointer; }
+.btn.primary{ background:linear-gradient(90deg,var(--accent),var(--accent-dark)); color:white; border:none; box-shadow:0 6px 16px rgba(3,102,166,0.12); }
+
+.btn:active{ transform:translateY(1px) }
+
+.card h2{ margin-top:0; }
+.card h3{ margin:0 0 10px 0; }
+
+/* map placeholder */
+.map-placeholder{
+  margin-top:12px;
+  height:180px;
+  border-radius:10px;
+  border:1px dashed #dfeef8;
+  display:flex; align-items:center; justify-content:center;
+  background: linear-gradient(180deg, rgba(250,250,252,0.6), rgba(244,249,255,0.6));
+  color:var(--muted);
+}
+
+/* topbar */
+.topbar{ display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+.topbar-actions{ display:flex; gap:8px; align-items:center; }
+
+/* dashboard grid */
+.dashboard-grid{
+  display:grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap:12px;
+}
+.card.fullwidth{ grid-column:1 / -1; }
+
+/* risk badge */
+.risk-badge{
+  font-size:1.3rem;
+  padding:10px 12px;
+  border-radius:10px;
+  display:inline-block;
+  margin:8px 0;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+}
+.risk-low{ background:#d1fae5; color:#065f46; }
+.risk-medium{ background:#fff7cd; color:#92400e; }
+.risk-high{ background:#fee2e2; color:#991b1b; }
+
+/* tips list */
+#tips-list{ margin:8px 0 0 16px; }
+
+/* responsive */
+@media (max-width:880px){
+  .hero{ flex-direction:column; align-items:flex-start; }
+  .family-svg{ width:100%; max-width:420px; }
+  .dashboard-grid{ grid-template-columns: 1fr; }
+}

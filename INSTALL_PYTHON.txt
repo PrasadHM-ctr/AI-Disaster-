@@ -1,0 +1,145 @@
+╔══════════════════════════════════════════════════════════════════╗
+║                                                                  ║
+║           🐍 PYTHON INSTALLATION REQUIRED 🐍                    ║
+║                                                                  ║
+║        For Real-Time AI Disaster Predictor Backend              ║
+║                                                                  ║
+╚══════════════════════════════════════════════════════════════════╝
+
+
+⚠️  PYTHON NOT FOUND ON YOUR SYSTEM!
+
+The real-time disaster predictor backend requires Python 3.8 or higher.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+                    📥 INSTALL PYTHON (5 MINUTES)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 1: Download Python
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Go to: https://www.python.org/downloads/
+
+Click the big yellow button: "Download Python 3.x.x"
+
+
+STEP 2: Run the Installer
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+⚠️  IMPORTANT: Check "Add Python to PATH" checkbox!
+
+1. Open the downloaded file
+2. ✅ CHECK: "Add Python 3.x to PATH" (VERY IMPORTANT!)
+3. Click "Install Now"
+4. Wait for installation to complete
+5. Click "Close"
+
+
+STEP 3: Verify Installation
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Open a NEW Command Prompt or PowerShell
+2. Type: python --version
+3. You should see: Python 3.x.x
+
+If you see the version, Python is installed! ✅
+
+
+STEP 4: Install Backend Dependencies
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Run these commands:
+
+cd c:\Users\bhuva\Downloads\pol\backend
+pip install fastapi uvicorn pydantic requests python-multipart
+
+
+STEP 5: Get OpenWeatherMap API Key
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+See API_KEY_GUIDE.txt for detailed instructions.
+
+Quick version:
+1. Go to: https://openweathermap.org/api
+2. Sign up (FREE)
+3. Get your API key
+4. Add it to backend/main.py (line 37)
+
+
+STEP 6: Start the Backend
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+cd backend
+python main.py
+
+You should see:
+🌍 Starting AI Disaster Predictor API...
+🚀 Server will run on http://localhost:8000
+
+
+STEP 7: Open Frontend
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Simply open: frontend-realtime/index.html in your browser!
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+                    🎯 ALTERNATIVE: USE NODE.JS VERSION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+If you don't want to install Python, you can use the Node.js version:
+
+✅ Already working and running!
+✅ Server on port 3000
+✅ Open: http://localhost:3000
+
+Files:
+- server.js (Node.js backend)
+- index.html (frontend)
+- script.js (frontend logic)
+
+This version uses mock data instead of real-time APIs.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+                    📊 COMPARISON
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Node.js Version (Already Running):
+✅ No installation needed
+✅ Works immediately
+❌ Uses mock/demo data
+❌ No real-time weather
+❌ No earthquake data
+
+Python Version (Requires Setup):
+❌ Requires Python installation
+❌ Requires API key
+✅ Real-time weather data (OpenWeatherMap)
+✅ Real-time earthquake data (USGS)
+✅ AI risk scoring algorithm
+✅ Production-ready
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+                    💡 RECOMMENDATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+For Testing/Demo:
+→ Use Node.js version (already running on port 3000)
+
+For Production/Real Data:
+→ Install Python and use FastAPI backend
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🎉 You have BOTH versions available!
+
+Choose based on your needs:
+- Quick demo → Node.js (port 3000)
+- Real-time data → Python FastAPI (port 8000)
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
